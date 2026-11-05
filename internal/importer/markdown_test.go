@@ -121,3 +121,93 @@ func TestMask(t *testing.T) {
 		}
 	}
 }
+
+func TestParseSimpleLines(t *testing.T) {
+	input := `### Old Laptop BIOS
+Supervisor : example-router-pass
+PC : example-pc-pass
+
+Student Portal (Degree) : campus-example-42
+Demo Entry (sample) : fake!pa:ss"'word
+Foo : pa:ss:word
+Demo Router : example-pass-456*
+
+Recovery Codes
+[[github-recovery-codes.txt]]
+`
+	entries, warnings, err := Parse(strings.NewReader(input))
+	if err != nil {
+		t.Fatalf("Parse: %v", err)
+	}
+	want := map[string]string{
+		"Supervisor":                    "example-router-pass",
+		"PC":                            "example-pc-pass",
+		"Student-Portal-Degree":         "campus-example-42",
+		"Demo-Entry-sample":                  "fake!pa:ss\"'word",
+		"Foo":                           "pa:ss:word",
+		"Huawei-mama-faezyahizan-gmail": "example-pass-456*",
+	}
+	if len(entries) != len(want) {
+		t.Fatalf("entries = %d (%+v), want %d", len(entries), entries, len(want))
+	}
+	for _, e := range entries {
+		pw, ok := want[e.Name]
+		if !ok {
+			t.Errorf("unexpected entry %q", e.Name)
+			continue
+		}
+		if e.Password != pw {
+			t.Errorf("entry %q password = %q, want %q", e.Name, e.Password, pw)
+		}
+	}
+	// The section heading and text lines must be ignored, not turned into
+	// broken entries or hard errors.
+	for _, w := range warnings {
+		if strings.Contains(w.Message, "Old Laptop") {
+			t.Errorf("section heading produced a warning: %s", w.Message)
+		}
+	}
+}
+
+func TestParseClassicStillWorks(t *testing.T) {
+	input := `# Title
+## github
+username: octocat
+password: s3cret
+unknown: value
+`
+	entries, warnings, err := Parse(strings.NewReader(input))
+	if err != nil {
+		t.Fatalf("Parse: %v", err)
+	}
+	if len(entries) != 1 || entries[0].Name != "github" || entries[0].Password != "s3cret" {
+		t.Fatalf("entries = %+v", entries)
+	}
+	foundUnknown := false
+	for _, w := range warnings {
+		if strings.Contains(w.Message, `unknown field`) {
+			foundUnknown = true
+		}
+	}
+	if !foundUnknown {
+		t.Fatalf("expected unknown field warning, got %+v", warnings)
+	}
+}
+
+func TestSanitizeEntryName(t *testing.T) {
+	cases := map[string]string{
+		"github":           "github",
+		"2016":             "2016",
+		"Student Portal":   "Student-Portal",
+		"Demo Entry (sample)":   "Demo-Entry-sample",
+		"faezy@gmail.com":  "faezy-gmail.com",
+		"-leading":         "leading",
+		"  spaced  name  ": "spaced-name",
+		"...dots...":       "dots",
+	}
+	for in, want := range cases {
+		if got := sanitizeEntryName(in); got != want {
+			t.Errorf("sanitizeEntryName(%q) = %q, want %q", in, got, want)
+		}
+	}
+}
