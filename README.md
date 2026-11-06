@@ -302,8 +302,8 @@ Simplest format — one `Name : Password` per line, no headings or key lines
 needed:
 
 ```markdown
-Supervisor : example-router-pass
-Student Portal (Degree) : campus-example-42
+Supervisor : kalimantan123
+Student Portal (Degree) : yoyoyo@nama12333333
 Steam : my-steam-password
 ```
 
