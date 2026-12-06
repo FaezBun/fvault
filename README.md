@@ -5,6 +5,9 @@
 [![Go](https://img.shields.io/badge/Go-1.26-00ADD8?logo=go&logoColor=white)](https://go.dev/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
+Project website: [`website/`](website/) &mdash; a static landing page you can
+open in a browser or host anywhere (GitHub Pages, Netlify, Cloudflare).
+
 > **Your passwords, encrypted.** One Master Password instead of a plaintext
 > Markdown file — folders, tags, CLI and web, with backups you can take with you.
 
