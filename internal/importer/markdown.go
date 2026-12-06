@@ -40,7 +40,7 @@ var knownKeys = map[string]bool{
 //
 // Simple format, one entry per line (recommended):
 //
-//	Supervisor : example-router-pass
+//	Router Admin : example-router-pass
 //	Student Portal (Degree) : campus-example-42
 //
 // Classic format with headings and key lines:

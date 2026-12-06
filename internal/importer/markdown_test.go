@@ -124,13 +124,13 @@ func TestMask(t *testing.T) {
 
 func TestParseSimpleLines(t *testing.T) {
 	input := `### Old Laptop BIOS
-Supervisor : example-router-pass
+Router Admin : example-router-pass
 PC : example-pc-pass
 
 Student Portal (Degree) : campus-example-42
 Demo Entry (sample) : fake!pa:ss"'word
 Foo : pa:ss:word
-Demo Router : example-pass-456*
+Demo Router : example-pass-456
 
 Recovery Codes
 [[github-recovery-codes.txt]]
@@ -140,12 +140,12 @@ Recovery Codes
 		t.Fatalf("Parse: %v", err)
 	}
 	want := map[string]string{
-		"Supervisor":                    "example-router-pass",
+		"Router-Admin":                  "example-router-pass",
 		"PC":                            "example-pc-pass",
 		"Student-Portal-Degree":         "campus-example-42",
-		"Demo-Entry-sample":                  "fake!pa:ss\"'word",
+		"Demo-Entry-sample":             "fake!pa:ss\"'word",
 		"Foo":                           "pa:ss:word",
-		"Huawei-mama-faezyahizan-gmail": "example-pass-456*",
+		"Demo-Router":                   "example-pass-456",
 	}
 	if len(entries) != len(want) {
 		t.Fatalf("entries = %d (%+v), want %d", len(entries), entries, len(want))
@@ -199,8 +199,8 @@ func TestSanitizeEntryName(t *testing.T) {
 		"github":           "github",
 		"2016":             "2016",
 		"Student Portal":   "Student-Portal",
-		"Demo Entry (sample)":   "Demo-Entry-sample",
-		"faezy@gmail.com":  "faezy-gmail.com",
+		"Demo (sample)":    "Demo-sample",
+		"user@example.com": "user-example.com",
 		"-leading":         "leading",
 		"  spaced  name  ": "spaced-name",
 		"...dots...":       "dots",
