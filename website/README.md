@@ -1,7 +1,11 @@
 # fvault website
 
-Static landing page for fvault. No build step, no dependencies - one
-`index.html` with embedded CSS and a copy of the logo.
+Static landing page for fvault. No build step, no dependencies:
+
+- `index.html` - the page (fresh marketing copy, not a copy of the README)
+- `style.css` - all styling (dark hero, glowing accents, responsive)
+- `script.js` - mobile menu, scroll reveal, copy buttons
+- `logo.jpg` - the project logo
 
 ## Preview locally
 

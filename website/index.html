@@ -3,571 +3,347 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>fvault - your passwords, encrypted</title>
-  <meta name="description" content="fvault is a self-hosted, open-source password manager written in Go. Argon2id + AES-256-GCM, a full CLI and web UI, instant backups, and no cloud in between.">
-  <meta property="og:title" content="fvault - your passwords, encrypted">
+  <title>fvault &mdash; your passwords, encrypted</title>
+  <meta name="description" content="fvault is a self-hosted, open-source password manager written in Go. Argon2id + AES-256-GCM, a real CLI, a clean web UI, and zero cloud in between.">
+  <meta property="og:title" content="fvault &mdash; your passwords, encrypted">
   <meta property="og:description" content="Self-hosted password manager written in Go. Your vault, your server, your keys.">
+  <meta property="og:type" content="website">
   <meta property="og:image" content="logo.jpg">
   <link rel="icon" href="logo.jpg">
-  <style>
-    :root {
-      --ink: #1c1c1e;
-      --ink-2: #2a2a2c;
-      --paper: #faf9f7;
-      --surface: #ffffff;
-      --muted: #6b6b70;
-      --line: #e7e4de;
-      --accent: #f2911f;
-      --accent-dark: #d97b0b;
-      --accent-soft: #fdefdc;
-      --code-bg: #232326;
-      --code-fg: #f0ece6;
-      --radius: 14px;
-      --shadow: 0 10px 30px rgba(28, 28, 30, 0.08);
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    html { scroll-behavior: smooth; }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-      background: var(--paper);
-      color: var(--ink);
-      line-height: 1.65;
-      -webkit-font-smoothing: antialiased;
-    }
-    code, pre, .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
-    a { color: inherit; }
-    .wrap { width: min(1080px, 92%); margin: 0 auto; }
-
-    /* ---------- header ---------- */
-    header {
-      position: sticky; top: 0; z-index: 50;
-      background: rgba(28, 28, 30, 0.92);
-      backdrop-filter: blur(10px);
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-    }
-    .nav {
-      display: flex; align-items: center; gap: 1.4rem;
-      padding: 0.85rem 0;
-    }
-    .brand {
-      display: flex; align-items: center; gap: 0.55rem;
-      font-weight: 700; font-size: 1.15rem; color: #fff; text-decoration: none;
-    }
-    .brand img { width: 2.1rem; height: 2.1rem; border-radius: 8px; background: #fff; }
-    .nav-links { display: flex; gap: 1.35rem; margin-left: auto; }
-    .nav-links a {
-      color: #cfcfcf; text-decoration: none; font-size: 0.92rem; font-weight: 500;
-    }
-    .nav-links a:hover { color: var(--accent); }
-    .btn {
-      display: inline-block; padding: 0.62rem 1.25rem; border-radius: 999px;
-      font-weight: 600; font-size: 0.93rem; text-decoration: none;
-      border: 1px solid transparent; cursor: pointer; transition: all 0.15s ease;
-    }
-    .btn-primary { background: var(--accent); color: #231a08; }
-    .btn-primary:hover { background: var(--accent-dark); color: #fff; }
-    .btn-ghost { border-color: rgba(255, 255, 255, 0.25); color: #fff; }
-    .btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
-    .btn-dark { background: var(--ink); color: #fff; }
-    .btn-dark:hover { background: var(--ink-2); }
-    .menu-btn { display: none; background: none; border: 0; color: #fff; font-size: 1.5rem; cursor: pointer; }
-
-    /* ---------- hero ---------- */
-    .hero {
-      background:
-        radial-gradient(900px 420px at 85% -10%, rgba(242, 145, 31, 0.18), transparent 60%),
-        var(--ink);
-      color: #f5f3ef;
-      padding: 5.2rem 0 4.4rem;
-    }
-    .hero-grid {
-      display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 3.2rem; align-items: center;
-    }
-    .hero h1 {
-      font-size: clamp(2.25rem, 5vw, 3.45rem);
-      line-height: 1.12; letter-spacing: -0.02em; font-weight: 800;
-    }
-    .hero h1 .accent { color: var(--accent); }
-    .hero p.lead {
-      margin-top: 1.15rem; font-size: 1.12rem; color: #c9c7c2; max-width: 34rem;
-    }
-    .hero-cta { display: flex; gap: 0.85rem; margin-top: 1.9rem; flex-wrap: wrap; }
-    .badges { display: flex; flex-wrap: wrap; gap: 0.55rem; margin-top: 1.7rem; }
-    .badge {
-      font-size: 0.78rem; font-weight: 600; letter-spacing: 0.02em;
-      padding: 0.32rem 0.8rem; border-radius: 999px;
-      background: rgba(255, 255, 255, 0.07); color: #d8d6d1;
-      border: 1px solid rgba(255, 255, 255, 0.12);
-    }
-
-    /* terminal mockup */
-    .terminal {
-      background: var(--code-bg); border-radius: var(--radius); overflow: hidden;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
-      border: 1px solid rgba(255, 255, 255, 0.09);
-    }
-    .terminal-bar {
-      display: flex; gap: 0.45rem; align-items: center;
-      padding: 0.75rem 1rem; background: rgba(255, 255, 255, 0.05);
-    }
-    .dot { width: 0.75rem; height: 0.75rem; border-radius: 50%; }
-    .terminal-bar .title {
-      margin-left: 0.6rem; color: #8f8d88; font-size: 0.78rem;
-      font-family: ui-monospace, monospace;
-    }
-    .terminal pre {
-      padding: 1.15rem 1.25rem 1.35rem; color: var(--code-fg);
-      font-size: 0.83rem; line-height: 1.75; overflow-x: auto;
-    }
-    .terminal .c-green { color: #8fd48c; }
-    .terminal .c-orange { color: var(--accent); }
-    .terminal .c-dim { color: #8f8d88; }
-
-    /* ---------- sections ---------- */
-    section { padding: 4.4rem 0; }
-    .section-head { max-width: 44rem; }
-    .eyebrow {
-      text-transform: uppercase; letter-spacing: 0.14em; font-size: 0.74rem;
-      font-weight: 700; color: var(--accent-dark);
-    }
-    h2 {
-      font-size: clamp(1.75rem, 3.4vw, 2.35rem); letter-spacing: -0.02em;
-      margin-top: 0.55rem; line-height: 1.2;
-    }
-    .section-head p { margin-top: 0.95rem; color: var(--muted); font-size: 1.05rem; }
-
-    /* why */
-    .why { background: var(--surface); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
-    .why-grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 3rem; align-items: center; }
-    .quote {
-      border-left: 4px solid var(--accent); padding: 1.35rem 1.6rem;
-      background: var(--accent-soft); border-radius: 0 var(--radius) var(--radius) 0;
-      font-size: 1.06rem; color: #4a3a1c;
-    }
-    .quote strong { color: var(--ink); }
-
-    /* feature grid */
-    .cards {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.15rem; margin-top: 2.6rem;
-    }
-    .card {
-      background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
-      padding: 1.55rem 1.5rem; transition: transform 0.15s ease, box-shadow 0.15s ease;
-    }
-    .card:hover { transform: translateY(-3px); box-shadow: var(--shadow); }
-    .card .icon {
-      width: 2.55rem; height: 2.55rem; border-radius: 9px; display: grid; place-items: center;
-      background: var(--accent-soft); color: var(--accent-dark); margin-bottom: 0.95rem;
-    }
-    .card h3 { font-size: 1.06rem; letter-spacing: -0.01em; }
-    .card p { margin-top: 0.45rem; color: var(--muted); font-size: 0.93rem; }
-
-    /* security (dark) */
-    .security {
-      background:
-        radial-gradient(700px 340px at 12% 0%, rgba(242, 145, 31, 0.12), transparent 55%),
-        var(--ink);
-      color: #f0eee9;
-    }
-    .security h2 { color: #fff; }
-    .security .section-head p { color: #b9b7b2; }
-    .security-grid {
-      display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.05rem 2.6rem; margin-top: 2.3rem;
-    }
-    .sec-item { display: flex; gap: 0.95rem; align-items: flex-start; }
-    .sec-item .tick {
-      flex: none; width: 1.55rem; height: 1.55rem; border-radius: 50%;
-      background: var(--accent); color: #231a08; display: grid; place-items: center;
-      font-size: 0.85rem; font-weight: 800; margin-top: 0.18rem;
-    }
-    .sec-item h4 { font-size: 1rem; }
-    .sec-item p { color: #b9b7b2; font-size: 0.92rem; margin-top: 0.18rem; }
-
-    /* import */
-    .formats { display: flex; flex-wrap: wrap; gap: 0.65rem; margin-top: 1.9rem; }
-    .format {
-      padding: 0.55rem 1.05rem; border-radius: 999px; font-size: 0.92rem; font-weight: 600;
-      background: var(--surface); border: 1px solid var(--line);
-    }
-    .format span { color: var(--muted); font-weight: 500; font-size: 0.82rem; }
-    .code {
-      margin-top: 2.1rem; background: var(--code-bg); color: var(--code-fg);
-      border-radius: var(--radius); padding: 1.35rem 1.5rem; overflow-x: auto;
-      font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 0.86rem; line-height: 1.85;
-    }
-    .code .c-dim { color: #8f8d88; }
-    .code .c-orange { color: var(--accent); }
-
-    /* recovery */
-    .recovery-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.15rem; margin-top: 2.3rem; }
-    .rec-card {
-      border: 1px solid var(--line); background: var(--surface);
-      border-radius: var(--radius); padding: 1.75rem;
-    }
-    .rec-card .tagline {
-      display: inline-block; font-size: 0.74rem; font-weight: 700; letter-spacing: 0.08em;
-      text-transform: uppercase; color: var(--accent-dark); background: var(--accent-soft);
-      padding: 0.25rem 0.7rem; border-radius: 999px;
-    }
-    .rec-card h3 { margin-top: 0.85rem; font-size: 1.18rem; }
-    .rec-card p { margin-top: 0.55rem; color: var(--muted); font-size: 0.95rem; }
-
-    /* quick start */
-    .start-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.35rem; margin-top: 2.3rem; }
-    .start-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
-    .start-card h3 { padding: 1.15rem 1.45rem 0; font-size: 1.08rem; }
-    .start-card .code { margin: 1rem 0 0; border-radius: 0; }
-
-    /* cta band */
-    .cta-band {
-      background: var(--accent); color: #2b1c05; text-align: center;
-      border-radius: var(--radius); padding: 3.1rem 1.6rem; margin: 1rem auto 4.4rem;
-    }
-    .cta-band h2 { color: #2b1c05; }
-    .cta-band p { margin: 0.75rem auto 1.75rem; max-width: 32rem; color: #4a3209; }
-
-    /* footer */
-    footer {
-      background: var(--ink); color: #a9a7a2; padding: 2.9rem 0;
-    }
-    .footer-grid { display: flex; flex-wrap: wrap; gap: 1.4rem; justify-content: space-between; align-items: center; }
-    footer .brand { font-size: 1.02rem; }
-    footer nav { display: flex; gap: 1.35rem; flex-wrap: wrap; }
-    footer nav a { color: #a9a7a2; text-decoration: none; font-size: 0.92rem; }
-    footer nav a:hover { color: var(--accent); }
-    footer .fine { width: 100%; margin-top: 1.55rem; font-size: 0.82rem; color: #7c7a76; }
-
-    /* ---------- responsive ---------- */
-    @media (max-width: 880px) {
-      .hero-grid, .why-grid { grid-template-columns: 1fr; }
-      .cards { grid-template-columns: repeat(2, 1fr); }
-      .security-grid { grid-template-columns: 1fr; }
-      .recovery-grid, .start-grid { grid-template-columns: 1fr; }
-      .nav-links {
-        display: none; position: absolute; top: 100%; left: 0; right: 0;
-        background: var(--ink-2); flex-direction: column; padding: 1.15rem 4%;
-        gap: 1.05rem; border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-      }
-      .nav-links.open { display: flex; }
-      .menu-btn { display: block; margin-left: auto; }
-      .nav .btn-header { display: none; }
-    }
-    @media (max-width: 560px) {
-      .cards { grid-template-columns: 1fr; }
-      .hero { padding: 3.6rem 0 3.2rem; }
-    }
-  </style>
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-<header>
+<header id="top">
   <div class="wrap nav">
     <a class="brand" href="#top">
       <img src="logo.jpg" alt="fvault logo">
       fvault
     </a>
-    <button class="menu-btn" aria-label="Toggle menu" onclick="document.getElementById('navlinks').classList.toggle('open')">&#9776;</button>
-    <nav class="nav-links" id="navlinks">
+    <button class="menu-btn" id="menuBtn" aria-label="Toggle menu">&#9776;</button>
+    <nav class="nav-links" id="navLinks">
+      <a href="#story">Story</a>
       <a href="#features">Features</a>
       <a href="#security">Security</a>
       <a href="#import">Import</a>
       <a href="#recovery">Recovery</a>
-      <a href="#start">Quick start</a>
+      <a href="#start">Get started</a>
     </nav>
-    <a class="btn btn-primary btn-header" href="https://github.com/FaezBun/fvault" target="_blank" rel="noopener">View on GitHub</a>
+    <a class="btn btn-primary btn-header" href="https://github.com/FaezBun/fvault" target="_blank" rel="noopener">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.55v-2.17c-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.69 1.25 3.35.96.1-.75.4-1.25.72-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.18-3.09-.12-.29-.51-1.46.11-3.04 0 0 .96-.31 3.15 1.18a10.9 10.9 0 0 1 5.74 0c2.19-1.49 3.15-1.18 3.15-1.18.62 1.58.23 2.75.11 3.04.73.81 1.18 1.83 1.18 3.09 0 4.41-2.69 5.38-5.25 5.67.41.36.78 1.05.78 2.12v3.14c0 .3.21.67.8.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg>
+      GitHub
+    </a>
   </div>
 </header>
 
-<main id="top">
+<main>
 
-  <!-- hero -->
+  <!-- ================= hero ================= -->
   <section class="hero">
     <div class="wrap hero-grid">
       <div>
-        <h1>Your passwords,<br><span class="accent">encrypted.</span></h1>
+        <span class="eyebrow"><span class="pulse"></span> Open source &middot; self-hosted &middot; written in Go</span>
+        <h1>Your passwords,<br><span class="grad">encrypted.</span></h1>
         <p class="lead">
-          fvault started as a Markdown file full of passwords &mdash; convenient,
-          until it was obvious how unsafe that really was. So it became a proper
-          system: a self-hosted password manager written in Go, encrypted
-          end-to-end on your own server.
+          One Master Password instead of a plaintext Markdown file. A vault on
+          your own server, a CLI that respects your terminal, and a web UI that
+          stays out of your way.
         </p>
         <div class="hero-cta">
-          <a class="btn btn-primary" href="https://github.com/FaezBun/fvault" target="_blank" rel="noopener">Get fvault on GitHub &rarr;</a>
-          <a class="btn btn-ghost" href="#start">Quick start</a>
+          <a class="btn btn-primary" href="https://github.com/FaezBun/fvault" target="_blank" rel="noopener">
+            Get fvault <span class="arrow">&rarr;</span>
+          </a>
+          <a class="btn btn-ghost" href="#start">See it run</a>
         </div>
-        <div class="badges">
-          <span class="badge">Go 1.26</span>
-          <span class="badge">MIT License</span>
-          <span class="badge">Argon2id + AES-256-GCM</span>
-          <span class="badge">Self-hosted</span>
-          <span class="badge">No telemetry</span>
+        <div class="hero-stats">
+          <div class="stat"><div class="num">1</div><div class="lbl">Go binary, zero daemons</div></div>
+          <div class="stat"><div class="num">0</div><div class="lbl">telemetry, ever</div></div>
+          <div class="stat"><div class="num">5</div><div class="lbl">import formats</div></div>
+          <div class="stat"><div class="num">30s</div><div class="lbl">clipboard auto-clear</div></div>
         </div>
       </div>
+
       <div class="terminal" aria-hidden="true">
         <div class="terminal-bar">
           <span class="dot" style="background:#ff5f57"></span>
           <span class="dot" style="background:#febc2e"></span>
           <span class="dot" style="background:#28c840"></span>
-          <span class="title">fvault &mdash; terminal</span>
+          <span class="title">~ &mdash; fvault</span>
         </div>
 <pre><span class="c-dim">$</span> fvault start
-<span class="c-green">[OK]</span> Vault    : /home/you/data/vault.json
-<span class="c-green">[OK]</span> Username : you
-
-  FVault &mdash; Encrypted Password Vault
-  <span class="c-dim">1) List entries     4) Add entry</span>
-  <span class="c-dim">2) Search entries   5) Manage folders</span>
-  <span class="c-dim">3) View / copy      6) Backup</span>
+<span class="c-green">[OK]</span> Vault    : ~/data/vault.json
+<span class="c-green">[OK]</span> Backups  : local snapshots on
 
 <span class="c-dim">$</span> fvault search github
   <span class="c-orange">github</span>   server-1   octocat   <span class="c-dim">[prod]</span>
 
 <span class="c-dim">$</span> fvault get server-1/github --copy
-<span class="c-green">[OK]</span> Password copied (clears in 30s)</pre>
+<span class="c-green">[OK]</span> Password copied &mdash; clears in 30s
+
+<span class="c-dim">$</span> fvault audit
+<span class="c-green">[OK]</span> No issues &mdash; strong, unique, fresh.</pre>
       </div>
     </div>
   </section>
 
-  <!-- why -->
-  <section class="why">
-    <div class="wrap why-grid">
-      <div class="section-head">
-        <p class="eyebrow">Why fvault?</p>
-        <h2>Because plaintext notes are not a password manager.</h2>
-        <p>
-          Storing passwords in a notes file is convenient until the first scare.
-          fvault is the answer I wanted: everything encrypted with a Master
-          Password, organized into folders and tags, and usable from both a
-          terminal and a browser &mdash; with backups you can take with you.
-        </p>
-        <p>
-          No cloud account, no subscription, no lock-in. One Go binary, one
-          data folder you can back up anywhere.
-        </p>
+  <!-- ================= story ================= -->
+  <section class="story" id="story">
+    <div class="wrap story-grid">
+      <div class="reveal">
+        <span class="eyebrow-line">The story</span>
+        <h2>It started as a Markdown file.</h2>
+        <div class="section-head">
+          <p>
+            A notes file full of passwords is great &mdash; right up until it
+            isn't. One scare later, and "convenient" turns out to mean "one bad
+            day away from disaster".
+          </p>
+          <p>
+            So fvault became a proper system instead: everything encrypted at
+            rest, organized the way you actually think, and usable from both a
+            terminal and a browser. It runs where you run it. Nothing phones
+            home, nothing sits in someone else's cloud.
+          </p>
+        </div>
+        <div class="story-chips">
+          <span class="chip"><span class="tick">&#10003;</span> MIT licensed</span>
+          <span class="chip"><span class="tick">&#10003;</span> No account required</span>
+          <span class="chip"><span class="tick">&#10003;</span> Backups you control</span>
+          <span class="chip"><span class="tick">&#10003;</span> One-folder data</span>
+        </div>
       </div>
-      <div class="quote">
-        <strong>No cloud, no subscriptions, no plaintext notes</strong> &mdash;
-        just your vault, your server, and your Master Password. Move to a new
-        computer in one command.
+      <div class="quote-card reveal">
+        <p>
+          <strong>No cloud, no subscriptions, no plaintext notes.</strong>
+          Just your vault, your server, and your Master Password &mdash; and a
+          one-command escape hatch to a new computer whenever you want it.
+        </p>
+        <div class="by">&mdash; the design brief for fvault</div>
       </div>
     </div>
   </section>
 
-  <!-- features -->
+  <!-- ================= features ================= -->
   <section id="features">
     <div class="wrap">
-      <div class="section-head">
-        <p class="eyebrow">Features</p>
-        <h2>Everything you need, nothing you don't.</h2>
-        <p>Built for one person who wants control &mdash; and polished like a product.</p>
+      <div class="section-head reveal">
+        <span class="eyebrow-line">What you get</span>
+        <h2>A password manager that respects your setup.</h2>
+        <p>Small surface area, sharp edges where it matters, and the polish you'd expect from an app you use every day.</p>
       </div>
+
       <div class="cards">
-        <div class="card">
-          <div class="icon">&#128274;</div>
-          <h3>Encrypted by default</h3>
-          <p>Argon2id key derivation and AES-256-GCM with a fresh nonce on every save. The vault file is useless without your Master Password.</p>
+        <div class="card reveal">
+          <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="11" width="16" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></div>
+          <h3>Encrypted at rest</h3>
+          <p>Argon2id + AES-256-GCM with a fresh nonce on every save. The vault file is noise without your Master Password.</p>
         </div>
-        <div class="card">
-          <div class="icon">&#9000;</div>
-          <h3>CLI and web UI</h3>
-          <p>Scriptable commands and an interactive menu on one side, a clean browser UI on the other &mdash; both control the same vault.</p>
+        <div class="card reveal">
+          <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m7 9 3 3-3 3M13 15h4"/></svg></div>
+          <h3>Real CLI, real UI</h3>
+          <p>Scriptable commands and a tidy menu in the terminal; folders, tags, and a dark-mode web app in the browser. Same vault.</p>
         </div>
-        <div class="card">
-          <div class="icon">&#128193;</div>
-          <h3>Folders, tags, favorites</h3>
-          <p>Organize entries the way you think. Fuzzy search across names and tags, live results as you type, pinned favorites.</p>
+        <div class="card reveal">
+          <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h10"/></svg></div>
+          <h3>Find anything fast</h3>
+          <p>Fuzzy search across names and tags, live results as you type, right-click everything, and pinned favorites on top.</p>
         </div>
-        <div class="card">
-          <div class="icon">&#127922;</div>
-          <h3>Password generator</h3>
-          <p>Strong random passwords in the CLI and in the web form &mdash; length and symbols included. Plus a health audit for weak, reused, and old passwords.</p>
+        <div class="card reveal">
+          <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg></div>
+          <h3>Backups that just run</h3>
+          <p>A snapshot after every change, optional sync to a remote folder, and export / restore for a new machine in one command.</p>
         </div>
-        <div class="card">
-          <div class="icon">&#128229;</div>
-          <h3>Backups &amp; migration</h3>
-          <p>Automatic snapshots after every change, optional sync to a remote folder, and one-command export and restore for a new computer.</p>
+        <div class="card reveal">
+          <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/><circle cx="12" cy="12" r="3.2"/></svg></div>
+          <h3>Generate &amp; audit</h3>
+          <p>Strong passwords on tap in both UIs, plus a health report that flags weak, reused, and year-old passwords.</p>
         </div>
-        <div class="card">
-          <div class="icon">&#128737;</div>
-          <h3>Account recovery</h3>
-          <p>3 security questions (any 2 of 3 unlock a reset) plus an optional 128-bit recovery key shown once and saved offline.</p>
-        </div>
-        <div class="card">
-          <div class="icon">&#128230;</div>
-          <h3>Docker ready</h3>
-          <p>Multi-stage image running as a non-root user with a healthcheck. <code>docker compose up</code> and you are done.</p>
-        </div>
-        <div class="card">
-          <div class="icon">&#128241;</div>
-          <h3>Dark mode &amp; PWA</h3>
-          <p>Dark theme, keyboard shortcuts, right-click menus, and an installable web app that feels native on desktop and phone.</p>
-        </div>
-        <div class="card">
-          <div class="icon">&#128200;</div>
-          <h3>Audit log</h3>
-          <p>Every change is recorded inside the encrypted vault: password changes, recovery resets, folder and tag operations.</p>
+        <div class="card reveal">
+          <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/></svg></div>
+          <h3>Runs anywhere</h3>
+          <p>One binary, or a hardened Docker image (non-root, healthchecked). Ship it to a NAS, a VPS, or a Raspberry Pi.</p>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- security -->
+  <!-- ================= security ================= -->
   <section class="security" id="security">
     <div class="wrap">
-      <div class="section-head">
-        <p class="eyebrow">Security model</p>
-        <h2>Paranoid where it counts.</h2>
-        <p>Boring, well-understood cryptography &mdash; and a web UI that stays locked down by default.</p>
+      <div class="section-head reveal">
+        <span class="eyebrow-line">Under the hood</span>
+        <h2>Boring cryptography.<br>Loud defaults.</h2>
+        <p>Nothing clever, nothing experimental &mdash; just well-understood primitives and a locked-down web surface.</p>
       </div>
-      <div class="security-grid">
-        <div class="sec-item">
+
+      <div class="sec-grid">
+        <div class="sec-item reveal">
           <div class="tick">&#10003;</div>
           <div>
-            <h4>Argon2id + AES-256-GCM</h4>
-            <p>time=3, 64 MiB memory, 4 threads, 32-byte key. AAD binds the version, KDF parameters, salt, and AEAD name to the ciphertext.</p>
+            <h4>Key derivation you can verify</h4>
+            <p>Argon2id with <code>time=3</code>, <code>64 MiB</code>, <code>threads=4</code>. Parameters, salt, and AEAD name are bound to the ciphertext via AAD.</p>
           </div>
         </div>
-        <div class="sec-item">
+        <div class="sec-item reveal">
           <div class="tick">&#10003;</div>
           <div>
-            <h4>Rate-limited login</h4>
-            <p>10 failed attempts lock the IP for 15 minutes. Generic errors only &mdash; no hints for attackers.</p>
+            <h4>Brute-force has a bad time</h4>
+            <p>10 failed logins lock the IP for 15 minutes, with generic errors that tell an attacker exactly nothing.</p>
           </div>
         </div>
-        <div class="sec-item">
+        <div class="sec-item reveal">
           <div class="tick">&#10003;</div>
           <div>
-            <h4>Sessions &amp; CSRF</h4>
-            <p>Server-side sessions in memory, HttpOnly and SameSite cookies, and a CSRF token on every state-changing form.</p>
+            <h4>Web sessions, done properly</h4>
+            <p>Server-side sessions in memory, <code>HttpOnly</code> + <code>SameSite</code> cookies, and a CSRF token on every state change.</p>
           </div>
         </div>
-        <div class="sec-item">
+        <div class="sec-item reveal">
           <div class="tick">&#10003;</div>
           <div>
             <h4>Clipboard hygiene</h4>
-            <p>Copied passwords are cleared from the clipboard automatically after 30 seconds &mdash; only if they are still there.</p>
+            <p>Copied secrets clear themselves after 30 seconds &mdash; and only if the clipboard still holds them.</p>
           </div>
         </div>
-        <div class="sec-item">
+        <div class="sec-item reveal">
           <div class="tick">&#10003;</div>
           <div>
-            <h4>Your keys stay yours</h4>
-            <p>The Master Password is never stored anywhere. Recovery credentials wrap the key locally &mdash; nothing leaves the machine.</p>
+            <h4>The password is never stored</h4>
+            <p>No reset by email, no escrow. Recovery credentials wrap your key locally &mdash; nothing ever leaves the machine.</p>
           </div>
         </div>
-        <div class="sec-item">
+        <div class="sec-item reveal">
           <div class="tick">&#10003;</div>
           <div>
-            <h4>No telemetry, ever</h4>
-            <p>Zero analytics, zero external calls. The binary does exactly one thing: protect your vault on your server.</p>
+            <h4>Audit trail in the vault</h4>
+            <p>Password changes, recovery resets, folder and tag moves &mdash; logged inside the encrypted file, not on a server somewhere.</p>
           </div>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- import -->
+  <!-- ================= import ================= -->
   <section id="import">
     <div class="wrap">
-      <div class="section-head">
-        <p class="eyebrow">Import</p>
-        <h2>Bring your passwords with you.</h2>
+      <div class="section-head reveal">
+        <span class="eyebrow-line">Migration</span>
+        <h2>Whatever file you have, it comes along.</h2>
         <p>
-          Whatever file you already have &mdash; a notes file, a browser export, or
-          another password manager &mdash; fvault can eat it. Delimiters are
-          auto-detected and extra columns are ignored.
+          Browser export, another manager, or that old notes file &mdash;
+          delimiters are sniffed, extra columns are shrugged off, and names are
+          cleaned up on the way in.
         </p>
       </div>
-      <div class="formats">
-        <div class="format">Markdown <span>plain &amp; classic</span></div>
-        <div class="format">CSV <span>Chrome / Edge / Firefox</span></div>
-        <div class="format">CSV <span>KeePassXC</span></div>
-        <div class="format">JSON</div>
-        <div class="format">Bitwarden</div>
-        <div class="format">1Password</div>
+
+      <div class="formats reveal">
+        <div class="format">Markdown<span>plain &amp; classic</span></div>
+        <div class="format">Chrome / Edge<span>CSV export</span></div>
+        <div class="format">Firefox<span>CSV export</span></div>
+        <div class="format">KeePassXC<span>CSV export</span></div>
+        <div class="format">Bitwarden<span>JSON export</span></div>
+        <div class="format">1Password<span>CSV export</span></div>
+        <div class="format">Generic JSON<span>or CSV</span></div>
       </div>
-      <div class="code">
-<span class="c-dim"># the simplest Markdown format - one entry per line</span>
+
+      <div class="code reveal">
+        <button class="copy-btn" data-copy-target="importCode">Copy</button>
+<div id="importCode"><span class="c-dim"># the simplest import there is</span>
 Supervisor : example-router-pass
 Student Portal (Degree) : campus-example-42
 
-<span class="c-dim"># preview, then import</span>
+<span class="c-dim"># preview first, then commit</span>
 fvault import-md passwords.md --folder imported --dry-run
 fvault import-md passwords.md --folder imported
-fvault import-csv chrome-passwords.csv --folder imported
-<span class="c-orange"># export again whenever you want:</span>
-fvault export-csv out.csv &nbsp;&nbsp;fvault export-json out.json</div>
+
+<span class="c-orange"># and out again whenever you want</span>
+fvault export-csv out.csv
+fvault export-json out.json</div>
+      </div>
     </div>
   </section>
 
-  <!-- recovery -->
-  <section id="recovery" class="why">
+  <!-- ================= recovery ================= -->
+  <section id="recovery" class="story">
     <div class="wrap">
-      <div class="section-head">
-        <p class="eyebrow">Account recovery</p>
-        <h2>Forgot the Master Password? You still have a way in.</h2>
-        <p>Set up once at first run, rate limited on every attempt, and the vault stays encrypted the whole time.</p>
+      <div class="section-head reveal">
+        <span class="eyebrow-line">Locked out?</span>
+        <h2>Forgotten password is not the end of the story.</h2>
+        <p>Set up recovery once at first run. Every attempt is rate limited, and the vault stays encrypted the entire time.</p>
       </div>
+
       <div class="recovery-grid">
-        <div class="rec-card">
-          <span class="tagline">Security questions</span>
-          <h3>Any 2 of 3 answers unlock a reset</h3>
+        <div class="rec-card q reveal">
+          <span class="pill">Security answers</span>
+          <h3>Any 2 of 3 &mdash; one is never enough.</h3>
           <p>
-            Pick 3 questions from a fixed list and answer them your way.
-            Each answer wraps the vault key separately (Argon2id + AES-GCM),
-            so one forgotten answer is fine &mdash; but one correct answer is
-            never enough.
+            Three questions from a fixed list, answered your way. Each answer
+            wraps the vault key separately, so a forgotten answer is survivable
+            &mdash; but a lucky guess isn't.
           </p>
+          <div class="note"><strong>Tip:</strong> invent answers like passphrases. Facts about you are public; made-up answers aren't.</div>
         </div>
-        <div class="rec-card">
-          <span class="tagline">Recovery key</span>
-          <h3>A 128-bit key, shown once</h3>
+
+        <div class="rec-or reveal">OR</div>
+
+        <div class="rec-card k reveal">
+          <span class="pill">Recovery key</span>
+          <h3>128 bits, shown once, saved offline.</h3>
           <p>
-            Optionally generate a random recovery key and save it offline.
-            It works even if you forget every answer &mdash; and the
-            <em>Forgot Master Password?</em> page lets you pick whichever
-            credential you still have.
+            Generate a random key when you feel like it and print it, tuck it
+            in a drawer. It unlocks a reset even when every answer is a blank.
           </p>
+          <div class="note"><strong>Either way:</strong> whichever credential you reset with keeps working; the other is cleared with a notice.</div>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- quick start -->
+  <!-- ================= start ================= -->
   <section id="start">
     <div class="wrap">
-      <div class="section-head">
-        <p class="eyebrow">Quick start</p>
-        <h2>Running in under a minute.</h2>
-        <p>Build it yourself with the script, or pull the Docker image. Both keep your data in one folder you control.</p>
+      <div class="section-head reveal">
+        <span class="eyebrow-line">Get started</span>
+        <h2>From clone to locked vault in under a minute.</h2>
+        <p>Build it yourself or run the container. Either way your data lives in one folder you own.</p>
       </div>
+
       <div class="start-grid">
-        <div class="start-card">
-          <h3>From source</h3>
+        <div class="start-card reveal">
+          <h3>Build from source</h3>
+          <div class="sub">Installs the binary and its web assets to <code>~/.local</code>.</div>
           <div class="code">
-git clone https://github.com/FaezBun/fvault
+            <button class="copy-btn" data-copy-target="buildCode">Copy</button>
+<div id="buildCode">git clone https://github.com/FaezBun/fvault
 cd fvault
-./scripts/install.sh&nbsp;&nbsp;<span class="c-dim"># builds and installs to ~/.local</span>
-fvault start&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="c-dim"># create the vault, open the menu</span>
-fvault serve&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="c-dim"># web UI on http://localhost:8xxx</span></div>
+./scripts/install.sh
+fvault start   <span class="c-dim"># create the vault, open the menu</span>
+fvault serve   <span class="c-dim"># web UI on http://localhost:8xxx</span></div>
+          </div>
         </div>
-        <div class="start-card">
-          <h3>Docker</h3>
+
+        <div class="start-card reveal">
+          <h3>Run with Docker</h3>
+          <div class="sub">Non-root image, healthcheck included, data in a named volume.</div>
           <div class="code">
-git clone https://github.com/FaezBun/fvault
+            <button class="copy-btn" data-copy-target="dockerCode">Copy</button>
+<div id="dockerCode">git clone https://github.com/FaezBun/fvault
 cd fvault
 docker compose run --rm -it fvault init --username you
-docker compose up -d&nbsp;&nbsp;&nbsp;<span class="c-dim"># web UI on :17384</span></div>
+docker compose up -d   <span class="c-dim"># web UI on :17384</span></div>
+          </div>
         </div>
       </div>
 
-      <div class="cta-band">
+      <div class="cta-band reveal">
         <h2>Own your vault.</h2>
         <p>
-          fvault is open source under the MIT license. Clone it, read every
-          line, and keep your passwords where they belong &mdash; with you.
+          fvault is free and open source under the MIT license. Read the code,
+          keep the data, and never write another plaintext password again.
         </p>
-        <a class="btn btn-dark" href="https://github.com/FaezBun/fvault" target="_blank" rel="noopener">Star on GitHub &rarr;</a>
+        <a class="btn btn-dark" href="https://github.com/FaezBun/fvault" target="_blank" rel="noopener">
+          Star it on GitHub <span class="arrow">&rarr;</span>
+        </a>
       </div>
     </div>
   </section>
@@ -581,19 +357,21 @@ docker compose up -d&nbsp;&nbsp;&nbsp;<span class="c-dim"># web UI on :17384</sp
       fvault
     </a>
     <nav>
+      <a href="#story">Story</a>
       <a href="#features">Features</a>
       <a href="#security">Security</a>
       <a href="#import">Import</a>
       <a href="#recovery">Recovery</a>
-      <a href="#start">Quick start</a>
+      <a href="#start">Get started</a>
       <a href="https://github.com/FaezBun/fvault" target="_blank" rel="noopener">GitHub</a>
     </nav>
-    <p class="fine">
-      MIT License &middot; Built with Go &middot; No cloud, no subscriptions, no telemetry.
-      fvault exists because a plaintext Markdown file stopped feeling safe.
-    </p>
+    <div class="fine">
+      <span><span class="tagline">Your passwords, encrypted.</span> MIT &middot; Go &middot; no telemetry</span>
+      <span class="mono">built because a plaintext Markdown file stopped feeling safe</span>
+    </div>
   </div>
 </footer>
 
+<script src="script.js"></script>
 </body>
 </html>
