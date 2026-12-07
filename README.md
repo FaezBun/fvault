@@ -5,8 +5,8 @@
 [![Go](https://img.shields.io/badge/Go-1.26-00ADD8?logo=go&logoColor=white)](https://go.dev/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
-Project website: [`website/`](website/) &mdash; a static landing page you can
-open in a browser or host anywhere (GitHub Pages, Netlify, Cloudflare).
+Project website: [fvault.faezyahizan.xyz](https://fvault.faezyahizan.xyz)
+(source lives in the separate [`fvault-website`](https://github.com/FaezBun/fvault-website) repo).
 
 > **Your passwords, encrypted.** One Master Password instead of a plaintext
 > Markdown file — folders, tags, CLI and web, with backups you can take with you.
