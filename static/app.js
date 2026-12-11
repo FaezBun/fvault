@@ -272,6 +272,33 @@
     }
   });
 
+  (function navMenu() {
+    var toggle = document.getElementById("navToggle");
+    var links = document.getElementById("navLinks");
+    if (!toggle || !links) return;
+    function close() {
+      links.classList.remove("open");
+      toggle.setAttribute("aria-expanded", "false");
+    }
+    toggle.addEventListener("click", function (event) {
+      event.stopPropagation();
+      var open = links.classList.toggle("open");
+      toggle.setAttribute("aria-expanded", open ? "true" : "false");
+    });
+    document.addEventListener("click", function (event) {
+      if (!links.classList.contains("open")) return;
+      if (event.target && event.target.closest &&
+          (event.target.closest("#navLinks") || event.target.closest("#navToggle"))) return;
+      close();
+    });
+    links.addEventListener("click", function (event) {
+      if (event.target && event.target.closest && event.target.closest("a")) close();
+    });
+    document.addEventListener("keydown", function (event) {
+      if (event.key === "Escape") close();
+    });
+  })();
+
   (function passwordGenerator() {
     var button = document.getElementById("generate-password");
     if (!button) return;

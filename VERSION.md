@@ -16,6 +16,9 @@
   clears search, filters, and sorting in one click.
 - Phone-friendly web UI: folders become swipeable chips, every column and the
   Copy button stay visible, bigger tap targets, and 16px inputs (no iOS zoom).
+- Bootstrap-style mobile navigation: the menu collapses behind a toggle
+  button, and entry rows render as stacked cards (full-width Copy button) on
+  small screens.
 
 ## Update 1.1.5
 

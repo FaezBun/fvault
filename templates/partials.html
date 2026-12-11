@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <script src="/static/theme-init.js"></script>
   <title>{{.Title}} - fvault</title>
-  <link rel="stylesheet" href="/static/style.css?v=6">
+  <link rel="stylesheet" href="/static/style.css?v=7">
   <link rel="manifest" href="/static/manifest.webmanifest">
   <meta name="theme-color" content="#2563eb">
 </head>
@@ -17,15 +17,18 @@
   <a class="brand" href="/vault"><span class="brand-mark">&#9670;</span> fvault</a>
   {{if .LoggedIn}}
   <nav class="nav">
-    <a href="/vault" class="nav-link">Vault</a>
-    <a href="/audit" class="nav-link">Audit</a>
-    <a href="/backup" class="nav-link">Backups</a>
-    <a href="/settings/password" class="user" title="Change Master Password">{{.Username}}</a>
-    <button type="button" class="link" id="theme-toggle">Theme</button>
-    <form method="post" action="/logout" class="inline">
-      <input type="hidden" name="csrf" value="{{.CSRF}}">
-      <button type="submit" class="link">Log out</button>
-    </form>
+    <div class="nav-links" id="navLinks">
+      <a href="/vault" class="nav-link">Vault</a>
+      <a href="/audit" class="nav-link">Audit</a>
+      <a href="/backup" class="nav-link">Backups</a>
+      <a href="/settings/password" class="user" title="Change Master Password">{{.Username}}</a>
+      <button type="button" class="link" id="theme-toggle">Theme</button>
+      <form method="post" action="/logout" class="inline">
+        <input type="hidden" name="csrf" value="{{.CSRF}}">
+        <button type="submit" class="link">Log out</button>
+      </form>
+    </div>
+    <button type="button" class="nav-toggle" id="navToggle" aria-label="Toggle menu" aria-expanded="false">&#9776;</button>
   </nav>
   {{end}}
 </header>
@@ -39,7 +42,7 @@
 {{define "foot"}}
 <footer class="footer">fvault &middot; locally encrypted password vault</footer>
 <div id="toast" class="toast" hidden></div>
-<script src="/static/app.js?v=4" defer></script>
+<script src="/static/app.js?v=5" defer></script>
 </body>
 </html>
 {{end}}
