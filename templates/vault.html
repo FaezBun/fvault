@@ -75,9 +75,6 @@
             <th>Name</th>
             <th>Folder</th>
             <th>Username</th>
-            <th><a class="sort-link{{if eq .Sort "tags"}} sort-active{{end}}" href="/vault?{{if .Folder}}folder={{.Folder}}&{{end}}{{if .Query}}q={{.Query}}&{{end}}{{if .Tag}}tag={{.Tag}}&{{end}}sort=tags">Tags</a></th>
-            <th><a class="sort-link{{if eq .Sort "updated"}} sort-active{{end}}" href="/vault?{{if .Folder}}folder={{.Folder}}&{{end}}{{if .Query}}q={{.Query}}&{{end}}{{if .Tag}}tag={{.Tag}}&{{end}}sort=updated">Updated</a></th>
-            <th><a class="sort-link{{if eq .Sort "usage"}} sort-active{{end}}" href="/vault?{{if .Folder}}folder={{.Folder}}&{{end}}{{if .Query}}q={{.Query}}&{{end}}{{if .Tag}}tag={{.Tag}}&{{end}}sort=usage">Copied</a></th>
             <th></th>
           </tr>
         </thead>
@@ -88,15 +85,12 @@
             <td><a href="/entry?folder={{.Folder}}&name={{.Name}}">{{.Name}}</a></td>
             <td><span class="tag">{{.Folder}}</span></td>
             <td class="mono">{{if .Username}}{{.Username}}{{else}}<span class="muted">&mdash;</span>{{end}}</td>
-            <td class="tags">{{if .Tags}}{{range .Tags}}<a class="tag" href="/vault?{{if $.Folder}}folder={{$.Folder}}&{{end}}{{if $.Query}}q={{$.Query}}&{{end}}tag={{.}}{{if $.Sort}}&sort={{$.Sort}}{{end}}">{{.}}</a> {{end}}{{else}}<span class="muted">&mdash;</span>{{end}}</td>
-            <td class="muted">{{.UpdatedAt}}</td>
-            <td class="mono usage" title="Times the password was copied">{{if .CopyCount}}{{.CopyCount}}&times;{{else}}<span class="muted">&mdash;</span>{{end}}</td>
             <td class="actions">
               <button type="button" class="chip" data-copy="password" data-folder="{{.Folder}}" data-name="{{.Name}}" data-csrf="{{$.CSRF}}">Copy password</button>
             </td>
           </tr>
           {{else}}
-          <tr><td colspan="8" class="empty">No entries yet. Use <strong>New entry</strong> to add your first one.</td></tr>
+          <tr><td colspan="5" class="empty">No entries yet. Use <strong>New entry</strong> to add your first one.</td></tr>
           {{end}}
         </tbody>
       </table>

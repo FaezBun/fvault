@@ -11,9 +11,11 @@
 - All entries now sorts most-copied first, with a new **Copied** column
   showing `N x`; the Tags / Updated / Copied headers are clickable sort links.
 - Counts survive edits and folder moves.
-- Entry table keeps its columns aligned with a horizontal scrollbar (no more
-  squeezed Copy buttons) and a **Reset** button clears search, filters, and
-  sorting in one click.
+- Slimmer entry table: the Tags / Updated / Copied columns are gone (usage
+  order is kept, tags stay filterable from the sidebar) and a **Reset** button
+  clears search, filters, and sorting in one click.
+- Phone-friendly web UI: folders become swipeable chips, every column and the
+  Copy button stay visible, bigger tap targets, and 16px inputs (no iOS zoom).
 
 ## Update 1.1.5
 
