@@ -387,6 +387,24 @@ func (s *Server) writeVaultFull(sess *session, reason string, fn func(*vault.Vau
 	return res.Warning, nil
 }
 
+// writeVaultLite saves a small metadata change without taking a backup
+// snapshot (used for copy-count updates).
+func (s *Server) writeVaultLite(sess *session, fn func(*vault.Payload) error) (string, error) {
+	s.writeMu.Lock()
+	defer s.writeMu.Unlock()
+	v, err := s.loadVault(sess)
+	if err != nil {
+		return "", err
+	}
+	if err := fn(v.Payload); err != nil {
+		return "", err
+	}
+	if err := v.Save(); err != nil {
+		return "", err
+	}
+	return "", nil
+}
+
 func (s *Server) invalidateAndLogin(w http.ResponseWriter, r *http.Request, sess *session, message string) {
 	if sess != nil {
 		s.sessions.Delete(sess.ID)

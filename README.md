@@ -34,10 +34,12 @@ Pushing this repository to GitHub is intentionally left to me.
 - **Single user**, multiple folders (`server-1`, `server-2`, `personal`, ...).
 - **CLI** with an interactive menu, scriptable commands, and JSON list output.
 - **Web UI** with server-side sessions, CSRF protection, and a login rate limit.
-- **Search** by name, username, URL, or notes; select a result and copy it.
+- **Search** by name or tags; select a result and copy it.
 - **Clipboard auto-clear** after 30 seconds (configurable).
 - **Tags and pinned/favorite entries** in addition to folders.
-- **Fuzzy search** by name, username, URL, notes, and tags.
+- **Usage-aware list**: every password copy is counted, and All entries shows
+  the entries you actually use first (Copied column, clickable sort).
+- **Fuzzy search** by name and tags, with live results as you type.
 - **Entry templates** for server, database, API token, and SSH key.
 - **CSV and JSON import/export**, plus Bitwarden and 1Password import.
 - **Password history**, duplicate detection, and an audit log.

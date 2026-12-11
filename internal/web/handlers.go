@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"log"
 	"math"
 	"net/http"
 	"net/url"
@@ -215,7 +216,7 @@ func (s *Server) handleVault(w http.ResponseWriter, r *http.Request, sess *sessi
 	q := query.Get("q")
 	tag := strings.TrimSpace(query.Get("tag"))
 	sortMode := query.Get("sort")
-	if sortMode != "tags" {
+	if sortMode != "tags" && sortMode != "updated" && sortMode != "usage" {
 		sortMode = ""
 	}
 
@@ -241,7 +242,7 @@ func (s *Server) handleVault(w http.ResponseWriter, r *http.Request, sess *sessi
 	case folder != "":
 		data.Entries = v.Payload.Search("", folder)
 	default:
-		data.Entries = v.Payload.List()
+		data.Entries = v.Payload.ListByUsage()
 	}
 	if tag != "" {
 		filtered := data.Entries[:0]
@@ -251,6 +252,17 @@ func (s *Server) handleVault(w http.ResponseWriter, r *http.Request, sess *sessi
 			}
 		}
 		data.Entries = filtered
+	}
+	if sortMode == "usage" {
+		sort.SliceStable(data.Entries, func(i, j int) bool {
+			if data.Entries[i].CopyCount != data.Entries[j].CopyCount {
+				return data.Entries[i].CopyCount > data.Entries[j].CopyCount
+			}
+			if data.Entries[i].Folder == data.Entries[j].Folder {
+				return data.Entries[i].Name < data.Entries[j].Name
+			}
+			return data.Entries[i].Folder < data.Entries[j].Folder
+		})
 	}
 	if sortMode == "tags" {
 		sort.SliceStable(data.Entries, func(i, j int) bool {
@@ -538,6 +550,13 @@ func (s *Server) handleEntryValue(w http.ResponseWriter, r *http.Request, sess *
 	switch field {
 	case "password", "":
 		value = entry.Password
+		// Usage tracking: count password fetches (copy/reveal) so the vault
+		// can surface the entries you actually use. Best effort, no snapshot.
+		if _, err := s.writeVaultLite(sess, func(p *vault.Payload) error {
+			return p.BumpCopyCount(folder, name)
+		}); err != nil {
+			log.Printf("copy count: %v", err)
+		}
 	case "username":
 		value = entry.Username
 	default:

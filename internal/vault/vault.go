@@ -40,6 +40,7 @@ type Entry struct {
 	Notes           string   `json:"notes,omitempty"`
 	Tags            []string `json:"tags,omitempty"`
 	Pinned          bool     `json:"pinned,omitempty"`
+	CopyCount       int      `json:"copy_count,omitempty"`
 	PasswordHistory []string `json:"password_history,omitempty"`
 	CreatedAt       string   `json:"created_at"`
 	UpdatedAt       string   `json:"updated_at"`
@@ -103,6 +104,7 @@ type EntryView struct {
 	Username  string   `json:"username"`
 	Tags      []string `json:"tags,omitempty"`
 	Pinned    bool     `json:"pinned,omitempty"`
+	CopyCount int      `json:"copy_count,omitempty"`
 	URL       string   `json:"url,omitempty"`
 	Notes     string   `json:"notes,omitempty"`
 	UpdatedAt string   `json:"updated_at"`
@@ -530,6 +532,7 @@ func (p *Payload) MoveEntry(oldFolder, newFolder, name string, entry Entry) erro
 		entry.Tags = old.Tags
 	}
 	entry.Tags = normalizeTags(entry.Tags)
+	entry.CopyCount = old.CopyCount
 	entry.UpdatedAt = now()
 	if oldFolder != newFolder {
 		oldFolderData := p.Folders[oldFolder]
@@ -570,6 +573,7 @@ func (p *Payload) UpdateEntry(folder, name string, entry Entry) error {
 		entry.Tags = old.Tags
 	}
 	entry.Tags = normalizeTags(entry.Tags)
+	entry.CopyCount = old.CopyCount
 	entry.UpdatedAt = now()
 	f.Entries[name] = entry
 	p.Folders[folder] = f
@@ -768,6 +772,7 @@ func (p *Payload) List() []EntryView {
 				Username:  e.Username,
 				Tags:      e.Tags,
 				Pinned:    e.Pinned,
+				CopyCount: e.CopyCount,
 				URL:       e.URL,
 				Notes:     e.Notes,
 				UpdatedAt: e.UpdatedAt,
@@ -784,6 +789,39 @@ func (p *Payload) List() []EntryView {
 		return out[i].Folder < out[j].Folder
 	})
 	return out
+}
+
+// ListByUsage returns entries sorted by how often their password was copied
+// (most used first), then pinned, then folder and name.
+func (p *Payload) ListByUsage() []EntryView {
+	out := p.List()
+	sort.SliceStable(out, func(i, j int) bool {
+		if out[i].CopyCount != out[j].CopyCount {
+			return out[i].CopyCount > out[j].CopyCount
+		}
+		if out[i].Pinned != out[j].Pinned {
+			return out[i].Pinned
+		}
+		return out[i].Folder+"/"+out[i].Name < out[j].Folder+"/"+out[j].Name
+	})
+	return out
+}
+
+// BumpCopyCount records that an entry password was copied. It never touches
+// UpdatedAt and writes no audit event - this is usage metadata only.
+func (p *Payload) BumpCopyCount(folder, name string) error {
+	f, ok := p.Folders[folder]
+	if !ok {
+		return ErrNotFound
+	}
+	entry, ok := f.Entries[name]
+	if !ok {
+		return ErrNotFound
+	}
+	entry.CopyCount++
+	f.Entries[name] = entry
+	p.Folders[folder] = f
+	return nil
 }
 
 func (p *Payload) Search(query, folder string) []EntryView {

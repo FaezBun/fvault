@@ -123,7 +123,7 @@ func TestMask(t *testing.T) {
 }
 
 func TestParseSimpleLines(t *testing.T) {
-	input := `### Old Laptop BIOS
+	input := `### T490s BIOS
 Router Admin : example-router-pass
 PC : example-pc-pass
 
@@ -163,7 +163,7 @@ Recovery Codes
 	// The section heading and text lines must be ignored, not turned into
 	// broken entries or hard errors.
 	for _, w := range warnings {
-		if strings.Contains(w.Message, "Old Laptop") {
+		if strings.Contains(w.Message, "T490s") {
 			t.Errorf("section heading produced a warning: %s", w.Message)
 		}
 	}

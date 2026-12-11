@@ -1,5 +1,20 @@
 # fvault Version History
 
+## Update 1.1.6
+
+11/12/2026 11:12
+
+### Changes
+
+- Usage tracking: every "Copy password" click is counted per entry (vault
+  metadata only - no audit noise, UpdatedAt untouched).
+- All entries now sorts most-copied first, with a new **Copied** column
+  showing `N x`; the Tags / Updated / Copied headers are clickable sort links.
+- Counts survive edits and folder moves.
+- Entry table keeps its columns aligned with a horizontal scrollbar (no more
+  squeezed Copy buttons) and a **Reset** button clears search, filters, and
+  sorting in one click.
+
 ## Update 1.1.5
 
 11/11/2026 00:23

@@ -567,3 +567,69 @@ func TestForgotPasswordWithRecoveryKey(t *testing.T) {
 		t.Fatalf("questions after key reset: %v", err)
 	}
 }
+
+func TestCopyCountSortsAllEntries(t *testing.T) {
+	s, _ := newTestServer(t)
+	ts := httptest.NewServer(s.routes())
+	defer ts.Close()
+	client := newClient(t)
+	noRedirect := &http.Client{
+		Jar:           client.Jar,
+		Timeout:       5 * time.Second,
+		CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse },
+	}
+
+	loginPage := get(t, client, ts.URL+"/login")
+	csrf := csrfFrom(t, loginPage)
+	resp := postForm(t, client, ts.URL+"/login", url.Values{
+		"csrf": {csrf}, "username": {"alice"}, "password": {"master-password"},
+	})
+	body := readBody(t, resp)
+	resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		t.Fatalf("login status = %d: %s", resp.StatusCode, body)
+	}
+	csrf = csrfFrom(t, body)
+
+	// Two entries; "aaa" sorts first alphabetically.
+	for _, name := range []string{"aaa", "zzz"} {
+		resp = postForm(t, client, ts.URL+"/entry/new", url.Values{
+			"csrf": {csrf}, "folder": {"general"}, "name": {name},
+			"username": {"u-" + name}, "password": {"pw-" + name},
+		})
+		resp.Body.Close()
+		if resp.StatusCode != http.StatusOK {
+			t.Fatalf("create %s status = %d", name, resp.StatusCode)
+		}
+	}
+
+	// Copy zzz's password twice, aaa's never. Username fetches do not count.
+	for i := 0; i < 2; i++ {
+		resp = postForm(t, noRedirect, ts.URL+"/entry/value", url.Values{
+			"csrf": {csrf}, "folder": {"general"}, "name": {"zzz"}, "field": {"password"},
+		})
+		resp.Body.Close()
+		if resp.StatusCode != http.StatusOK {
+			t.Fatalf("copy zzz status = %d", resp.StatusCode)
+		}
+	}
+	resp = postForm(t, noRedirect, ts.URL+"/entry/value", url.Values{
+		"csrf": {csrf}, "folder": {"general"}, "name": {"aaa"}, "field": {"username"},
+	})
+	resp.Body.Close()
+
+	// All entries now sorts zzz first and shows the counter.
+	page := get(t, client, ts.URL+"/vault")
+	if strings.Index(page, ">zzz<") > strings.Index(page, ">aaa<") {
+		t.Fatalf("zzz (2 copies) should be listed before aaa:\n%s", page)
+	}
+	if !strings.Contains(page, "2&times;") {
+		t.Fatalf("copy counter not shown:\n%s", page)
+	}
+
+	// sort=usage keeps the same order; UpdatedAt shows the real timestamps.
+	page = get(t, client, ts.URL+"/vault?sort=usage")
+	if strings.Index(page, ">zzz<") > strings.Index(page, ">aaa<") {
+		t.Fatalf("sort=usage order wrong:\n%s", page)
+	}
+}
